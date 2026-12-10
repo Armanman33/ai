@@ -64,6 +64,8 @@ export const CONFIG = {
   SMS_PROVIDER: process.env.SMS_PROVIDER || 'sandbox', // 'sandbox' | 'kavenegar'
   ALLOW_SANDBOX_SMS_IN_PROD: process.env.ALLOW_SANDBOX_SMS_IN_PROD === 'true',
   KAVENEGAR_API_KEY: process.env.KAVENEGAR_API_KEY || '',
+  // نام قالب (Template) تأییدشده در پنل کاوه‌نگار برای پیامک کد ورود
+  KAVENEGAR_OTP_TEMPLATE: (process.env.KAVENEGAR_OTP_TEMPLATE || 'chikojaa').trim(),
   SEED_DEMO_DATA,
 
   // Lifecycle & Security rules (strictly per specification)
