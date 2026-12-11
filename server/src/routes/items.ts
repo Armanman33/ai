@@ -135,6 +135,7 @@ itemsRouter.get('/search', searchItemsLimiter, (req, res) => {
 
   const nowStr = nowIso();
   const params: (string | number)[] = [nowStr];
+  const clampedRadius = Math.min(Math.max(radiusMeters || 2000, 300), 30000);
   let sql = `
     SELECT
       fi.id, fi.finder_id, u.display_name AS finder_name,
@@ -154,6 +155,15 @@ itemsRouter.get('/search', searchItemsLimiter, (req, res) => {
     params.push(category);
   }
 
+  // Location pre-filter in SQL (bounding box) so the result cap below never hides nearby items.
+  // Extra 500m slack covers the coordinate coarsening applied to unverified viewers.
+  if (lat !== null && lng !== null) {
+    const dLat = (clampedRadius + 500) / 111_320;
+    const dLng = dLat / Math.max(0.2, Math.cos((lat * Math.PI) / 180));
+    sql += ` AND fi.lat BETWEEN ? AND ? AND fi.lng BETWEEN ? AND ?`;
+    params.push(lat - dLat, lat + dLat, lng - dLng, lng + dLng);
+  }
+
   if (viewerId) {
     sql += `
       AND NOT EXISTS (
@@ -165,7 +175,7 @@ itemsRouter.get('/search', searchItemsLimiter, (req, res) => {
     params.push(viewerId, viewerId);
   }
 
-  sql += ` ORDER BY fi.created_at DESC LIMIT 100`;
+  sql += ` ORDER BY fi.created_at DESC LIMIT 500`;
 
   const rows = db.prepare(sql).all(...params) as unknown as FoundItemRow[];
 
@@ -192,11 +202,19 @@ itemsRouter.get('/search', searchItemsLimiter, (req, res) => {
 
   const results = [];
   for (const row of rows) {
+    const isFinder = viewerId === row.finder_id;
+    const verifiedClaimId = verifiedClaimMap.get(row.id) || null;
+    const canSeeFull = isFinder || Boolean(verifiedClaimId);
+
+    // PRIVACY: distance & radius filtering use the SAME coarsened coordinates that are shown publicly.
+    // Otherwise an attacker could trilaterate the exact location of an unverified item from exact distances.
+    const effLat = canSeeFull ? row.lat : coarsenCoordinate(row.lat);
+    const effLng = canSeeFull ? row.lng : coarsenCoordinate(row.lng);
+
     // Location filter
     let distanceMeters: number | null = null;
     if (lat !== null && lng !== null) {
-      distanceMeters = haversineDistanceMeters(lat, lng, row.lat, row.lng);
-      const clampedRadius = Math.min(Math.max(radiusMeters || 2000, 300), 30000);
+      distanceMeters = haversineDistanceMeters(lat, lng, effLat, effLng);
       if (distanceMeters > clampedRadius) continue;
     }
 
@@ -211,9 +229,6 @@ itemsRouter.get('/search', searchItemsLimiter, (req, res) => {
       if (!matched) continue;
     }
 
-    const isFinder = viewerId === row.finder_id;
-    const verifiedClaimId = verifiedClaimMap.get(row.id) || null;
-    const canSeeFull = isFinder || Boolean(verifiedClaimId);
     const attemptState = attemptMap.get(row.id) || { failed: 0, blocked: false };
     const catMeta = CATEGORY_MAP.get(row.category);
 
@@ -225,8 +240,8 @@ itemsRouter.get('/search', searchItemsLimiter, (req, res) => {
       isSensitive: Boolean(catMeta?.sensitive),
       areaName: row.area_name,
       // Coarsen coordinates for privacy until verified
-      lat: canSeeFull ? row.lat : coarsenCoordinate(row.lat),
-      lng: canSeeFull ? row.lng : coarsenCoordinate(row.lng),
+      lat: effLat,
+      lng: effLng,
       distanceMeters,
       foundAt: row.found_at,
       deliveryMethod: row.delivery_method,
@@ -248,7 +263,9 @@ itemsRouter.get('/search', searchItemsLimiter, (req, res) => {
     results.sort((a, b) => (a.distanceMeters ?? 999999) - (b.distanceMeters ?? 999999));
   }
 
-  res.json({ items: results, total: results.length });
+  // Cap the response size (the SQL pre-filter may return up to 500 candidates)
+  const capped = results.slice(0, 100);
+  res.json({ items: capped, total: capped.length });
 });
 
 /**

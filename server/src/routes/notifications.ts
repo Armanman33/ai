@@ -27,7 +27,12 @@ notificationsRouter.get('/', requireAuth, (req, res) => {
     created_at: string;
   }[];
 
-  const unreadCount = rows.filter((r) => !r.is_read).length;
+  // Count ALL unread notifications (not only those inside the latest-60 window)
+  const unreadCount = (
+    db.prepare(`SELECT COUNT(*) AS cnt FROM notifications WHERE user_id = ? AND is_read = 0`).get(req.user!.id) as {
+      cnt: number;
+    }
+  ).cnt;
 
   res.json({
     unreadCount,

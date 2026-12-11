@@ -73,7 +73,8 @@ function safeJsonLd(obj: unknown): string {
 }
 
 function resolveSiteUrl(req: Request): string {
-  if (process.env.PUBLIC_SITE_URL && process.env.PUBLIC_SITE_URL.trim()) {
+  // In production always use the configured public URL (never trust the Host header for canonical/sitemap URLs)
+  if (CONFIG.IS_PRODUCTION || (process.env.PUBLIC_SITE_URL && process.env.PUBLIC_SITE_URL.trim())) {
     return CONFIG.PUBLIC_SITE_URL;
   }
   const proto = req.headers['x-forwarded-proto'] === 'https' || req.secure ? 'https' : 'http';
@@ -455,7 +456,13 @@ function resolvePageSeo(req: Request, siteUrl: string): PageSeoDescriptor {
   // 5. Individual item page (/items/:id) with STRICT PRIVACY CONTROLS
   const itemMatch = pathname.match(/^\/items\/([^/]+)$/);
   if (itemMatch) {
-    const itemId = decodeURIComponent(itemMatch[1]);
+    let itemId: string;
+    try {
+      itemId = decodeURIComponent(itemMatch[1]);
+    } catch {
+      // Malformed percent-encoding in the URL -> treat as unknown page instead of crashing with a 500
+      return buildNotFoundSeo(siteUrl, pathname);
+    }
     const db = getDb();
     const item = db
       .prepare(`

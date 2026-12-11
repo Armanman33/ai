@@ -39,7 +39,7 @@ function loadOrCreateSecret(): string {
 }
 
 function normalizeSiteUrl(raw: string | undefined): string {
-  const fallback = 'https://chikoja.ir';
+  const fallback = 'https://chikojaa.ir';
   if (!raw || !raw.trim()) return fallback;
   return raw.trim().replace(/\/+$/, '');
 }

@@ -114,7 +114,13 @@ export function createApp() {
   }
 
   // Centralized error handler (strictly hides internal stack/DB details in production)
-  app.use((err: unknown, req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
+    // If a response is already streaming, delegate to Express' default handler (avoids ERR_HTTP_HEADERS_SENT)
+    if (res.headersSent) {
+      next(err);
+      return;
+    }
+
     if (err instanceof AppError) {
       res.status(err.status).json(formatErrorResponse(err.message, err.code));
       return;
@@ -131,6 +137,25 @@ export function createApp() {
 
     if (err instanceof SyntaxError && 'status' in err && (err as { status?: number }).status === 400) {
       res.status(400).json(formatErrorResponse('فرمت درخواست JSON نامعتبر است.', 'INVALID_JSON'));
+      return;
+    }
+
+    // Client-side HTTP errors raised by Express/body-parser/serve-static (e.g. 404 for a missing asset,
+    // 413 for an oversized body, 400 for a malformed URL). They must NOT be reported as 500 server errors.
+    const httpStatus =
+      typeof err === 'object' && err !== null
+        ? ((err as { status?: unknown }).status ?? (err as { statusCode?: unknown }).statusCode)
+        : undefined;
+    if (typeof httpStatus === 'number' && httpStatus >= 400 && httpStatus < 500) {
+      const clientMsg =
+        httpStatus === 404
+          ? 'مسیر درخواست‌شده یافت نشد.'
+          : httpStatus === 413
+            ? 'حجم درخواست بیش از حد مجاز است.'
+            : 'درخواست نامعتبر است.';
+      const clientCode =
+        httpStatus === 404 ? 'NOT_FOUND' : httpStatus === 413 ? 'PAYLOAD_TOO_LARGE' : 'BAD_REQUEST';
+      res.status(httpStatus).json(formatErrorResponse(clientMsg, clientCode));
       return;
     }
 

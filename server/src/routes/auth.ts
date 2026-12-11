@@ -18,6 +18,23 @@ import { createRateLimiter } from '../utils/rateLimit.js';
 
 export const authRouter = Router();
 
+/**
+ * Session cookie attributes.
+ * - Normal production use (no iframe embedding): SameSite=Lax protects against cross-site request forgery.
+ * - SameSite=None + Partitioned is only used when the app is explicitly allowed to be embedded in an iframe.
+ */
+function sessionCookieBase(req: { secure: boolean; headers: Record<string, unknown> }) {
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  const crossSite = isHttps && CONFIG.ALLOW_IFRAME_EMBEDDING;
+  return {
+    httpOnly: true as const,
+    secure: isHttps,
+    sameSite: (crossSite ? 'none' : 'lax') as 'none' | 'lax',
+    partitioned: crossSite,
+    path: '/',
+  };
+}
+
 const otpRequestLimiter = createRateLimiter({
   keyPrefix: 'otp-req',
   windowMs: 5 * 60 * 1000,
@@ -233,14 +250,9 @@ authRouter.post('/verify-otp', otpVerifyLimiter, otpVerifyPhoneLimiter, (req, re
     VALUES (?, ?, ?, ?)
   `).run(tokenHash, userRow.id, expiresAt, nowStr);
 
-  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
   res.cookie(SESSION_COOKIE_NAME, rawToken, {
-    httpOnly: true,
-    secure: isHttps,
-    sameSite: isHttps ? 'none' : 'lax',
-    partitioned: isHttps,
+    ...sessionCookieBase(req),
     maxAge: CONFIG.SESSION_TTL_DAYS * 24 * 60 * 60 * 1000,
-    path: '/',
   });
 
   const unreadNotifications = (
@@ -397,13 +409,6 @@ authRouter.post('/logout', requireAuth, (req, res) => {
   if (req.sessionTokenHash) {
     db.prepare(`DELETE FROM sessions WHERE token_hash = ?`).run(req.sessionTokenHash);
   }
-  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
-  res.clearCookie(SESSION_COOKIE_NAME, {
-    httpOnly: true,
-    secure: isHttps,
-    sameSite: isHttps ? 'none' : 'lax',
-    partitioned: isHttps,
-    path: '/',
-  });
+  res.clearCookie(SESSION_COOKIE_NAME, sessionCookieBase(req));
   res.json({ ok: true });
 });

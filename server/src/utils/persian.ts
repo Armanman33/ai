@@ -155,10 +155,15 @@ export function doesAnswerMatch(submittedRaw: string, expectedNormalized: string
   for (const t of expSet) {
     if (subSet.has(t)) {
       overlap++;
-    } else if (t.length >= 3) {
-      // Allow prefix/substring match for Persian morphological variants (e.g. "خودکار" vs "خودکاری")
+    } else if (t.length >= 3 && !/^\d+$/.test(t)) {
+      // Allow prefix/substring match for Persian morphological variants (e.g. "خودکار" vs "خودکاری").
+      // SECURITY: never for purely numeric tokens (e.g. last 4 card digits must match exactly), and the
+      // two tokens must have similar length so a short fragment can't pass as the whole secret.
       for (const st of subSet) {
-        if (st.length >= 3 && (st.includes(t) || t.includes(st))) {
+        if (st.length < 3 || /^\d+$/.test(st)) continue;
+        if (!(st.includes(t) || t.includes(st))) continue;
+        const ratio = Math.min(st.length, t.length) / Math.max(st.length, t.length);
+        if (ratio >= 0.6) {
           overlap++;
           break;
         }
@@ -168,8 +173,9 @@ export function doesAnswerMatch(submittedRaw: string, expectedNormalized: string
 
   // If expected answer is a single token (e.g., color, number, last 4 digits, brand),
   // require that exact token to be present and submitted answer not be a giant guess dump
+  // (max 2 tokens: submitting up to 3 guesses at once would triple the attacker's chance per attempt)
   if (expSet.size === 1) {
-    return overlap === 1 && subSet.size <= 3;
+    return overlap === 1 && subSet.size <= 2;
   }
 
   // For multi-token answers, require >= 65% of expected tokens matched and reasonable precision

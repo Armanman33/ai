@@ -4,6 +4,25 @@ const WINDOW_NAME_PREFIX = 'ChikojA_SESSION:';
 // In-memory primary token store (immune to sandboxed/cross-site iframe storage blocks)
 let memoryToken: string | null = null;
 
+// SECURITY: window.name survives navigation to OTHER sites in the same tab, so any site the user visits next could
+// read a token stored there. It is therefore used ONLY as a fallback when the app runs inside an iframe.
+function isEmbeddedInFrame(): boolean {
+  try {
+    return typeof window !== 'undefined' && window.self !== window.top;
+  } catch {
+    return true; // cross-origin top window access throws -> we are embedded
+  }
+}
+
+// One-time cleanup of tokens written to window.name by older versions when NOT embedded
+try {
+  if (typeof window !== 'undefined' && !isEmbeddedInFrame() && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+    window.name = '';
+  }
+} catch {
+  // ignore
+}
+
 function readInitialToken(): string | null {
   if (memoryToken) return memoryToken;
   try {
@@ -25,7 +44,7 @@ function readInitialToken(): string | null {
     // sessionStorage may be blocked in strict sandboxed iframes
   }
   try {
-    if (typeof window !== 'undefined' && typeof window.name === 'string' && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+    if (isEmbeddedInFrame() && typeof window.name === 'string' && window.name.startsWith(WINDOW_NAME_PREFIX)) {
       const val = window.name.slice(WINDOW_NAME_PREFIX.length).trim();
       if (val) {
         memoryToken = val;
@@ -64,7 +83,7 @@ export function setStoredToken(token: string | null): void {
   }
   try {
     if (typeof window !== 'undefined') {
-      if (token) {
+      if (token && isEmbeddedInFrame()) {
         window.name = `${WINDOW_NAME_PREFIX}${token}`;
       } else if (window.name.startsWith(WINDOW_NAME_PREFIX)) {
         window.name = '';

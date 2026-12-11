@@ -8,6 +8,8 @@ import { createRateLimiter } from '../utils/rateLimit.js';
 
 export const safetyRouter = Router();
 
+const REPORT_MIN_ACCOUNT_AGE_HOURS = 24;
+
 const reportLimiter = createRateLimiter({
   keyPrefix: 'report',
   windowMs: 15 * 60 * 1000,
@@ -71,11 +73,19 @@ safetyRouter.post('/report', requireAuth, reportLimiter, (req, res) => {
     nowStr
   );
 
-  // Auto-remove suspicious ad if >= 3 unique users report it
+  // Auto-remove suspicious ad if >= 3 unique users report it.
+  // ABUSE GUARD: only accounts older than REPORT_MIN_ACCOUNT_AGE_HOURS count toward the threshold, so someone
+  // can't remove another user's ad by registering three fresh phone numbers. All reports are still stored.
+  const accountCutoffIso = new Date(Date.now() - REPORT_MIN_ACCOUNT_AGE_HOURS * 60 * 60 * 1000).toISOString();
   const reportCount = (
-    db.prepare(`SELECT COUNT(DISTINCT reporter_id) AS cnt FROM reports WHERE item_id = ?`).get(item.id) as {
-      cnt: number;
-    }
+    db
+      .prepare(
+        `SELECT COUNT(DISTINCT r.reporter_id) AS cnt
+         FROM reports r
+         JOIN users u ON u.id = r.reporter_id
+         WHERE r.item_id = ? AND u.created_at <= ?`
+      )
+      .get(item.id, accountCutoffIso) as { cnt: number }
   ).cnt;
 
   if (reportCount >= 3 && item.status === 'active') {
