@@ -25,6 +25,9 @@ import { usePageSeo } from './lib/seo';
 // Keep HomePage eager for fastest initial LCP on `/`; lazy-load secondary & map-heavy routes
 import { HomePage } from './pages/HomePage';
 
+// پنل مدیریت در یک chunk جدا و کاملاً مستقل از اپ عمومی بارگذاری می‌شود (کاربران عادی هیچ‌وقت کد آن را دانلود نمی‌کنند)
+const AdminApp = lazy(() => import('./admin/AdminApp'));
+
 const AuthPage = lazy(() => import('./pages/AuthPage').then((m) => ({ default: m.AuthPage })));
 const LostFlowPage = lazy(() => import('./pages/LostFlowPage').then((m) => ({ default: m.LostFlowPage })));
 const FoundFlowPage = lazy(() => import('./pages/FoundFlowPage').then((m) => ({ default: m.FoundFlowPage })));
@@ -290,13 +293,33 @@ const AppShell: React.FC = () => {
   );
 };
 
+const PublicApp: React.FC = () => (
+  <ToastProvider>
+    <AuthProvider>
+      <AppShell />
+    </AuthProvider>
+  </ToastProvider>
+);
+
 export const App: React.FC = () => (
   <BrowserRouter>
-    <ToastProvider>
-      <AuthProvider>
-        <AppShell />
-      </AuthProvider>
-    </ToastProvider>
+    <Routes>
+      <Route
+        path="/admin/*"
+        element={
+          <Suspense
+            fallback={
+              <div className="min-h-screen grid place-items-center bg-[#f7f7f5] text-neutral-500 text-sm" role="status">
+                در حال بارگذاری پنل مدیریت…
+              </div>
+            }
+          >
+            <AdminApp />
+          </Suspense>
+        }
+      />
+      <Route path="*" element={<PublicApp />} />
+    </Routes>
   </BrowserRouter>
 );
 

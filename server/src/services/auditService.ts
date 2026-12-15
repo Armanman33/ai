@@ -19,7 +19,7 @@ export function logStatusChange(params: {
   entityType: AuditEntityType;
   entityId: string;
   actorId?: string | null;
-  actorRole: 'finder' | 'loser' | 'safe_point_operator' | 'system';
+  actorRole: 'finder' | 'loser' | 'safe_point_operator' | 'system' | 'admin';
   fromStatus?: string | null;
   toStatus: string;
   note?: string;

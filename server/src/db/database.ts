@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { DB_PATH } from '../config.js';
 import { SAFE_POINTS_SEED } from '../data/tehranData.js';
+import { runMigrations } from './migrations.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -25,6 +26,7 @@ export function getDb(): DatabaseSync {
     const schemaPath = path.join(__dirname, 'schema.sql');
     const schemaSql = fs.readFileSync(schemaPath, 'utf8');
     dbInstance.exec(schemaSql);
+    runMigrations(dbInstance);
     ensureSafePoints(dbInstance);
   }
   return dbInstance;

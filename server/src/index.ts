@@ -6,6 +6,7 @@ import multer from 'multer';
 import { CLIENT_DIST_DIR, CONFIG } from './config.js';
 import { closeDb, getDb } from './db/database.js';
 import { attachUser } from './middleware/auth.js';
+import { adminRouter } from './routes/admin/index.js';
 import { alertsRouter } from './routes/alerts.js';
 import { authRouter } from './routes/auth.js';
 import { chatRouter } from './routes/chat.js';
@@ -82,6 +83,8 @@ export function createApp() {
   app.use('/api/deliveries', deliveriesRouter);
   app.use('/api/notifications', notificationsRouter);
   app.use('/api/safety', safetyRouter);
+  // پنل مدیریت: احراز هویت و مجوزهای کاملاً جدا از کاربران عادی
+  app.use('/api/admin', adminRouter);
 
   // API 404 handler
   app.use('/api', (_req, res) => {

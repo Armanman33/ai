@@ -16,7 +16,10 @@ export type NotificationType =
   | 'courier_requested'
   | 'delivery_confirmed'
   | 'item_expiring_soon'
-  | 'item_expired';
+  | 'item_expired'
+  // Admin / platform notifications
+  | 'moderation_notice'
+  | 'system_message';
 
 export function createNotification(params: {
   userId: string;

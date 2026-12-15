@@ -13,6 +13,8 @@
     "start": "npm --prefix server run start",
     "start:prod": "NODE_ENV=production node server/dist/index.js",
     "seed": "npm --prefix server run seed",
-    "test:api": "npm --prefix server run test"
+    "test:api": "npm --prefix server run test",
+    "test:admin": "npm --prefix server run test:admin",
+    "admin": "npm --prefix server run admin --"
   }
 }

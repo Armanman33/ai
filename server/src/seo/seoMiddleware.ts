@@ -48,6 +48,7 @@ const PRIVATE_ROUTE_TITLES: Record<string, string> = {
   '/requests': 'درخواست‌های دریافتی و ارسالی | چی‌کجا',
   '/notifications': 'اعلان‌های حساب کاربری | چی‌کجا',
   '/profile': 'پروفایل و تنظیمات امنیتی | چی‌کجا',
+  '/admin': 'پنل مدیریت | چی‌کجا',
 };
 
 function escapeHtml(str: string): string {
@@ -156,6 +157,7 @@ seoRouter.get('/robots.txt', (req, res) => {
     'Disallow: /claims/',
     'Disallow: /notifications',
     'Disallow: /profile',
+    'Disallow: /admin',
     '',
     `Sitemap: ${siteUrl}/sitemap.xml`,
     '',
@@ -556,8 +558,11 @@ function resolvePageSeo(req: Request, siteUrl: string): PageSeoDescriptor {
   }
 
   // 6. Private / Authenticated routes (STRICT noindex, nofollow, noarchive)
-  if (PRIVATE_ROUTE_TITLES[pathname] || pathname.startsWith('/claims/')) {
-    const title = PRIVATE_ROUTE_TITLES[pathname] || 'گفت‌وگوی داخلی و هماهنگی تحویل | چی‌کجا';
+  const isAdminPath = pathname === '/admin' || pathname.startsWith('/admin/');
+  if (PRIVATE_ROUTE_TITLES[pathname] || pathname.startsWith('/claims/') || isAdminPath) {
+    const title = isAdminPath
+      ? PRIVATE_ROUTE_TITLES['/admin']
+      : PRIVATE_ROUTE_TITLES[pathname] || 'گفت‌وگوی داخلی و هماهنگی تحویل | چی‌کجا';
     return {
       status: 200,
       title,
