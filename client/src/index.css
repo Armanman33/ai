@@ -55,3 +55,10 @@
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* Emerald text selection inside Rahbar admin workspace */
+.rahbar-workspace::selection,
+.rahbar-workspace ::selection {
+  background-color: #10b981;
+  color: #ffffff;
+}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Megaphone } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Megaphone, MessageSquareText } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { adminPost, type Paged } from '../adminApi';
 import { useAdminAuth } from '../AdminAuthContext';
@@ -72,14 +73,24 @@ export const NotificationsPage: React.FC = () => {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="اعلان‌ها و پیامک"
-        subtitle="وضعیت اعلان‌های داخل سامانه و پیامک‌های ارسالی"
+        title="اعلان‌ها و پیامک چی‌کجا"
+        subtitle="اعلان‌های داخل سامانه و پیامک‌های ورود و احراز مالکیت بخش اشیای گمشده — پیامک‌های باربری در بخش «ره‌بار» جداگانه مدیریت می‌شوند."
         actions={
-          can('notifications.broadcast') && (
-            <Button variant="primary" onClick={() => setOpen(true)}>
-              <Megaphone className="w-4 h-4" aria-hidden /> پیام همگانی
-            </Button>
-          )
+          <div className="flex flex-wrap items-center gap-2">
+            {can('operators.manage') && (
+              <Link
+                to="/admin/rahbar/sms"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
+              >
+                <MessageSquareText className="w-4 h-4 text-emerald-700" aria-hidden /> پیامک‌های ره‌بار
+              </Link>
+            )}
+            {can('notifications.broadcast') && (
+              <Button variant="primary" onClick={() => setOpen(true)}>
+                <Megaphone className="w-4 h-4" aria-hidden /> پیام همگانی
+              </Button>
+            )}
+          </div>
         }
       />
       {!ov ? (

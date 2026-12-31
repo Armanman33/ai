@@ -27,8 +27,27 @@ const ActionSchema = z.discriminatedUnion('action', [
     note: z.string().trim().max(160).optional(),
   }),
   z.object({
+    action: z.literal('update_tenant'),
+    tenantId: z.string().uuid(),
+    name: z.string().trim().min(2).max(120),
+    supportPhone: z.string().trim().max(32).optional().nullable(),
+    pricePerShipmentToman: z.coerce.number().int().min(0).max(1_000_000),
+    smsEnabled: z.boolean(),
+  }),
+  z.object({
+    action: z.literal('rotate_api_key'),
+    tenantId: z.string().uuid(),
+    revokeOld: z.boolean().default(true),
+    label: z.string().trim().min(2).max(80).optional(),
+  }),
+  z.object({
     action: z.literal('toggle_status'),
     tenantId: z.string().uuid(),
+  }),
+  z.object({
+    action: z.literal('delete_tenant'),
+    tenantId: z.string().uuid(),
+    confirmSlug: z.string().trim().min(2).max(40),
   }),
   z.object({
     action: z.literal('flush_sms'),
@@ -60,7 +79,7 @@ rahbarAdminRouter.get('/overview', async (_req, res) => {
       res.json({
         ok: true,
         available: false,
-        reason: json?.error || `پاسخ نامعتبر از سرویس ره‌بار ۲ (HTTP ${upstream.status})`,
+        reason: json?.error || `پاسخ نامعتبر از سرویس ره‌بار (HTTP ${upstream.status})`,
         publicUrl: CONFIG.RAHBAR_PUBLIC_URL,
       });
       return;
@@ -76,7 +95,7 @@ rahbarAdminRouter.get('/overview', async (_req, res) => {
     res.json({
       ok: true,
       available: false,
-      reason: 'ارتباط با سرویس مستقل ره‌بار ۲ برقرار نشد.',
+      reason: 'ارتباط با سرویس مستقل ره‌بار برقرار نشد.',
       publicUrl: CONFIG.RAHBAR_PUBLIC_URL,
     });
   }
@@ -84,7 +103,7 @@ rahbarAdminRouter.get('/overview', async (_req, res) => {
 
 rahbarAdminRouter.post('/action', async (req, res) => {
   if (!CONFIG.RAHBAR_OWNER_SECRET) {
-    throw new AppError(503, 'کلید اتصال داخلی ره‌بار ۲ تنظیم نشده است.', 'RAHBAR_NOT_CONFIGURED');
+    throw new AppError(503, 'کلید اتصال داخلی ره‌بار تنظیم نشده است.', 'RAHBAR_NOT_CONFIGURED');
   }
 
   const body = parseBody(ActionSchema, req.body);
@@ -102,14 +121,14 @@ rahbarAdminRouter.post('/action', async (req, res) => {
       signal: AbortSignal.timeout(6000),
     });
   } catch {
-    throw new AppError(502, 'ارتباط با سرویس ره‌بار ۲ برقرار نشد.', 'RAHBAR_UNREACHABLE');
+    throw new AppError(502, 'ارتباط با سرویس ره‌بار برقرار نشد.', 'RAHBAR_UNREACHABLE');
   }
 
   const json = (await upstream.json().catch(() => null)) as Record<string, unknown> | null;
   if (!upstream.ok || !json?.ok) {
     throw new AppError(
       upstream.status >= 400 && upstream.status < 500 ? upstream.status : 502,
-      String(json?.error || 'عملیات در سرویس ره‌بار ۲ ناموفق بود.'),
+      String(json?.error || 'عملیات در سرویس ره‌بار ناموفق بود.'),
       'RAHBAR_ACTION_FAILED'
     );
   }
@@ -125,7 +144,13 @@ rahbarAdminRouter.post('/action', async (req, res) => {
         ? { name: body.name, slug: body.slug, initialCreditToman: body.initialCreditToman }
         : body.action === 'topup'
           ? { amountToman: body.amountToman, note: body.note }
-          : { action: body.action },
+          : body.action === 'update_tenant'
+            ? { name: body.name, pricePerShipmentToman: body.pricePerShipmentToman, smsEnabled: body.smsEnabled }
+            : body.action === 'rotate_api_key'
+              ? { revokeOld: body.revokeOld, label: body.label }
+              : body.action === 'delete_tenant'
+                ? { confirmSlug: body.confirmSlug }
+                : { action: body.action },
   });
 
   res.json(json);

@@ -16,6 +16,8 @@ import { LoginPage } from './pages/LoginPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { OperatorsPage } from './pages/OperatorsPage';
 import { RahbarOwnerPage } from './pages/RahbarOwnerPage';
+import { RahbarShipmentsPage } from './pages/RahbarShipmentsPage';
+import { RahbarSmsPage } from './pages/RahbarSmsPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { SystemPage } from './pages/SystemPage';
 import { UsersPage } from './pages/UsersPage';
@@ -74,6 +76,8 @@ const AdminRoutes: React.FC = () => (
       <Route path="audit" element={<Guard permission="audit.view"><AuditPage /></Guard>} />
       <Route path="operators" element={<Guard permission="operators.manage"><OperatorsPage /></Guard>} />
       <Route path="rahbar" element={<Guard permission="operators.manage"><RahbarOwnerPage /></Guard>} />
+      <Route path="rahbar/shipments" element={<Guard permission="operators.manage"><RahbarShipmentsPage /></Guard>} />
+      <Route path="rahbar/sms" element={<Guard permission="operators.manage"><RahbarSmsPage /></Guard>} />
       <Route path="system" element={<Guard permission="system.view"><SystemPage /></Guard>} />
       <Route path="account" element={<AccountPage />} />
       <Route path="*" element={<Card><EmptyState title="صفحه پیدا نشد" /></Card>} />

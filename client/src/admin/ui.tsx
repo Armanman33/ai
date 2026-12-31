@@ -13,9 +13,11 @@ export const fmtPct = (n: number | null | undefined): string => (n === null || n
 export const shortId = (id: string | null | undefined): string => (id ? id.slice(0, 8) : '—');
 
 // ------------------------------ دکمه ------------------------------
-type ButtonVariant = 'primary' | 'dark' | 'outline' | 'ghost' | 'danger';
+type ButtonVariant = 'primary' | 'navy' | 'emerald' | 'dark' | 'outline' | 'ghost' | 'danger';
 const BUTTON_STYLES: Record<ButtonVariant, string> = {
   primary: 'bg-[#FACC15] text-[#0A0A0A] hover:bg-[#EAB308] font-extrabold',
+  navy: 'bg-[#102A43] text-white hover:bg-[#1B3B5C] font-extrabold shadow-sm',
+  emerald: 'bg-emerald-600 text-white hover:bg-emerald-700 font-extrabold shadow-sm',
   dark: 'bg-[#0A0A0A] text-white hover:bg-neutral-800 font-bold',
   outline: 'bg-white text-neutral-800 border border-neutral-300 hover:bg-neutral-50 font-bold',
   ghost: 'bg-transparent text-neutral-700 hover:bg-neutral-100 font-bold',
