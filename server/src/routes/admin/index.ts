@@ -5,6 +5,7 @@ import { insightsRouter } from './insights.js';
 import { moderationRouter } from './moderation.js';
 import { operationsRouter } from './operations.js';
 import { operatorsRouter } from './operators.js';
+import { rahbarAdminRouter } from './rahbar.js';
 
 export const adminRouter = Router();
 
@@ -24,6 +25,7 @@ adminRouter.use('/auth', adminAuthRouter);
 // از این‌جا به بعد: نشست معتبر مدیر + توکن CSRF برای درخواست‌های تغییردهنده الزامی است
 adminRouter.use(requireAdmin, requireCsrf);
 adminRouter.use('/operators', operatorsRouter);
+adminRouter.use('/rahbar', rahbarAdminRouter);
 adminRouter.use(moderationRouter);
 adminRouter.use(operationsRouter);
 adminRouter.use(insightsRouter);

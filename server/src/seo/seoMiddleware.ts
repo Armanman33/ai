@@ -112,6 +112,7 @@ function buildStaticUrls(siteUrl: string): Array<{ loc: string; changefreq: stri
     { loc: `${siteUrl}/`, changefreq: 'daily', priority: '1.0' },
     { loc: `${siteUrl}/lost`, changefreq: 'hourly', priority: '0.9' },
     { loc: `${siteUrl}/found`, changefreq: 'weekly', priority: '0.8' },
+    { loc: `${siteUrl}/tracking`, changefreq: 'weekly', priority: '0.8' },
   ];
   for (const cat of CATEGORIES) {
     urls.push({
@@ -396,6 +397,33 @@ function resolvePageSeo(req: Request, siteUrl: string): PageSeoDescriptor {
         },
       ],
       fallbackHtml: buildFallbackShell('ثبت شیء پیدا شده در تهران', description),
+    };
+  }
+
+  // 3b. Public freight tracking page (Rahbar 2 integration)
+  if (pathname === '/tracking') {
+    const title = 'بارم کجاست؟ | رهگیری آنلاین بار با کد رهگیری — چی‌کجا';
+    const description =
+      'رهگیری آنلاین محموله‌های باربری با کد رهگیری ۱۲ رقمی بدون نیاز به ثبت‌نام؛ مشاهده وضعیت لحظه‌ای، مسیر محموله و تاریخچه تأییدشده در چی‌کجا.';
+    return {
+      status: 200,
+      title,
+      description,
+      canonical: `${siteUrl}/tracking`,
+      robots: 'index, follow',
+      ogType: 'website',
+      isPrivate: false,
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'چی‌کجا', item: `${siteUrl}/` },
+            { '@type': 'ListItem', position: 2, name: 'بارم کجاست؟ (رهگیری بار)', item: `${siteUrl}/tracking` },
+          ],
+        },
+      ],
+      fallbackHtml: buildFallbackShell('بارم کجاست؟ رهگیری محموله با کد رهگیری', description),
     };
   }
 

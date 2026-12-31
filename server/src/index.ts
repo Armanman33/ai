@@ -16,6 +16,7 @@ import { itemsRouter } from './routes/items.js';
 import { metaRouter } from './routes/meta.js';
 import { notificationsRouter } from './routes/notifications.js';
 import { safetyRouter } from './routes/safety.js';
+import { trackingRouter } from './routes/tracking.js';
 import { ensureDemoDataSeeded } from './seed/demoData.js';
 import { seoRouter, serveSeoAwareSpa } from './seo/seoMiddleware.js';
 import { startLifecycleScheduler } from './services/lifecycleService.js';
@@ -83,6 +84,7 @@ export function createApp() {
   app.use('/api/deliveries', deliveriesRouter);
   app.use('/api/notifications', notificationsRouter);
   app.use('/api/safety', safetyRouter);
+  app.use('/api/tracking', trackingRouter);
   // پنل مدیریت: احراز هویت و مجوزهای کاملاً جدا از کاربران عادی
   app.use('/api/admin', adminRouter);
 

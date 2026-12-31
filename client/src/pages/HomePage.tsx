@@ -109,17 +109,17 @@ export const HomePage: React.FC = () => {
             چی‌کجا میان فرد گم‌کننده و یابنده، بدون نمایش شماره تماس و با تأیید مالکیت از طریق سه پرسش محرمانه ارتباط امن برقرار می‌کند.
           </p>
 
-          {/* TWO PRIMARY ACTIONS */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-6">
+          {/* THREE PRIMARY ACTIONS */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mt-6">
             <Link
               to="/lost"
               className="group bg-[#FACC15] hover:bg-[#EAB308] text-[#0A0A0A] rounded-2xl p-5 flex items-center justify-between gap-4 transition-all shadow-md"
             >
-              <div className="flex items-center gap-3.5">
+              <div className="flex items-center gap-3.5 min-w-0">
                 <div className="w-12 h-12 rounded-2xl bg-[#0A0A0A] text-[#FACC15] flex items-center justify-center shrink-0">
                   <Search className="w-6 h-6" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="text-lg font-black">گم کرده‌ام</div>
                   <div className="text-xs font-medium text-neutral-800 mt-0.5">
                     جست‌وجو در محدوده تهران یا ثبت هشدار
@@ -131,13 +131,13 @@ export const HomePage: React.FC = () => {
 
             <Link
               to="/found"
-              className="group bg-white hover:bg-neutral-100 text-[#0A0A0A] rounded-2xl p-5 flex items-center justify-between gap-4 transition-all border-2 border-white"
+              className="group bg-white hover:bg-neutral-100 text-[#0A0A0A] rounded-2xl p-5 flex items-center justify-between gap-4 transition-all border-2 border-white shadow-md"
             >
-              <div className="flex items-center gap-3.5">
+              <div className="flex items-center gap-3.5 min-w-0">
                 <div className="w-12 h-12 rounded-2xl bg-[#FEF9C3] border border-[#FACC15] text-[#0A0A0A] flex items-center justify-center shrink-0">
                   <PlusCircle className="w-6 h-6" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="text-lg font-black">پیدا کرده‌ام</div>
                   <div className="text-xs font-medium text-neutral-600 mt-0.5">
                     ثبت سریع شیء پیدا شده در کمتر از یک دقیقه
@@ -145,6 +145,24 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
               <ChevronLeft className="w-5 h-5 shrink-0 transition-transform group-hover:-translate-x-1" />
+            </Link>
+
+            <Link
+              to="/tracking"
+              className="group sm:col-span-2 lg:col-span-1 bg-white/[0.08] hover:bg-white/[0.14] text-white rounded-2xl p-5 flex items-center justify-between gap-4 transition-all border-2 border-[#FACC15]/45 hover:border-[#FACC15] shadow-md"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-12 h-12 rounded-2xl bg-[#FACC15] text-[#0A0A0A] flex items-center justify-center shrink-0">
+                  <Truck className="w-6 h-6" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-lg font-black">بارم کجاست؟</div>
+                  <div className="text-xs font-medium text-neutral-300 mt-0.5">
+                    رهگیری بار با کد رهگیری
+                  </div>
+                </div>
+              </div>
+              <ChevronLeft className="w-5 h-5 shrink-0 text-[#FACC15] transition-transform group-hover:-translate-x-1" />
             </Link>
           </div>
         </div>

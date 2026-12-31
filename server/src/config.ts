@@ -68,6 +68,20 @@ export const CONFIG = {
   KAVENEGAR_OTP_TEMPLATE: (process.env.KAVENEGAR_OTP_TEMPLATE || 'chikojaa').trim(),
   SEED_DEMO_DATA,
 
+  // Rahbar 2 public tracking service (independent service, configured via env)
+  RAHBAR_PUBLIC_URL: (process.env.RAHBAR_PUBLIC_URL || 'http://localhost:3002').trim().replace(/\/+$/, ''),
+  RAHBAR_INTERNAL_URL: (
+    process.env.RAHBAR_INTERNAL_URL ||
+    process.env.RAHBAR_PUBLIC_URL ||
+    'http://127.0.0.1:3002'
+  )
+    .trim()
+    .replace(/\/+$/, ''),
+  RAHBAR_OWNER_SECRET: (
+    process.env.RAHBAR_OWNER_SECRET ||
+    (!IS_PRODUCTION ? 'rahbar-chikoja-local-bridge-2026' : '')
+  ).trim(),
+
   // Lifecycle & Security rules (strictly per specification)
   FOUND_ITEM_TTL_DAYS: 3,
   LOST_ALERT_TTL_DAYS: 5,

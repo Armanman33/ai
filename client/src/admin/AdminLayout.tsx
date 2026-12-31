@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
+  Building2,
   TrendingUp,
   BellRing,
   Flag,
@@ -64,6 +65,7 @@ const NAV: { title: string; items: NavItem[] }[] = [
       { to: '/admin/notifications', label: 'اعلان‌ها و پیامک', icon: Activity, permission: 'notifications.view' },
       { to: '/admin/audit', label: 'گزارش فعالیت‌ها', icon: ScrollText, permission: 'audit.view' },
       { to: '/admin/operators', label: 'مدیران و دسترسی‌ها', icon: UserCog, permission: 'operators.manage' },
+      { to: '/admin/rahbar', label: 'باربری‌ها (ره‌بار ۲)', icon: Building2, permission: 'operators.manage' },
       { to: '/admin/system', label: 'وضعیت سامانه', icon: Server, permission: 'system.view' },
     ],
   },

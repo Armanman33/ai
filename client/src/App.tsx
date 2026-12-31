@@ -27,6 +27,7 @@ import { HomePage } from './pages/HomePage';
 
 // پنل مدیریت در یک chunk جدا و کاملاً مستقل از اپ عمومی بارگذاری می‌شود (کاربران عادی هیچ‌وقت کد آن را دانلود نمی‌کنند)
 const AdminApp = lazy(() => import('./admin/AdminApp'));
+const TrackingPage = lazy(() => import('./pages/TrackingPage'));
 
 const AuthPage = lazy(() => import('./pages/AuthPage').then((m) => ({ default: m.AuthPage })));
 const LostFlowPage = lazy(() => import('./pages/LostFlowPage').then((m) => ({ default: m.LostFlowPage })));
@@ -229,6 +230,9 @@ const AppShell: React.FC = () => {
               <Link to="/found" className="bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg">
                 پیدا کرده‌ام
               </Link>
+              <Link to="/tracking" className="bg-white/10 hover:bg-white/20 text-[#FACC15] px-3 py-1.5 rounded-lg">
+                بارم کجاست؟
+              </Link>
             </div>
           </div>
 
@@ -315,6 +319,20 @@ export const App: React.FC = () => (
             }
           >
             <AdminApp />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/tracking"
+        element={
+          <Suspense
+            fallback={
+              <div className="min-h-screen grid place-items-center bg-[#F4F7FA] text-[#102A43] text-sm" role="status">
+                در حال بارگذاری سامانه رهگیری محموله…
+              </div>
+            }
+          >
+            <TrackingPage />
           </Suspense>
         }
       />
